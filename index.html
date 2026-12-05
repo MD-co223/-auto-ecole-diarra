@@ -1,0 +1,702 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Auto École Diarra et Frères — Gestion</title>
+<style>
+  :root{
+    --bg:#f1f5f9; --card:#ffffff; --border:#e2e8f0; --text:#0f172a; --muted:#64748b;
+    --primary:#1d4ed8; --primary-dark:#1e40af; --primary-light:#dbeafe;
+    --green:#16a34a; --green-light:#dcfce7; --red:#dc2626; --red-light:#fee2e2;
+    --amber:#d97706; --amber-light:#fef3c7; --sidebar:#0f172a;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{font-family:'Segoe UI',system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--text);font-size:14px}
+  button{font-family:inherit;cursor:pointer}
+  .layout{display:flex;min-height:100vh}
+  .sidebar{width:240px;background:var(--sidebar);color:#e2e8f0;position:fixed;top:0;bottom:0;display:flex;flex-direction:column;z-index:50}
+  .brand{padding:20px 16px;border-bottom:1px solid #1e293b}
+  .brand .logo{width:42px;height:42px;border-radius:10px;background:var(--primary);display:flex;align-items:center;justify-content:center;font-size:22px;margin-bottom:10px}
+  .brand h1{font-size:15px;line-height:1.3;color:#fff}
+  .brand p{font-size:11px;color:#94a3b8;margin-top:2px}
+  .nav{flex:1;padding:12px 8px;overflow-y:auto}
+  .nav button{display:flex;align-items:center;gap:10px;width:100%;padding:10px 12px;border:none;background:none;color:#cbd5e1;border-radius:8px;font-size:14px;text-align:left;margin-bottom:2px}
+  .nav button:hover{background:#1e293b;color:#fff}
+  .nav button.active{background:var(--primary);color:#fff}
+  .nav .icon{font-size:17px;width:22px;text-align:center}
+  .sidebar-footer{padding:12px 16px;border-top:1px solid #1e293b;font-size:11px;color:#64748b}
+  .main{flex:1;margin-left:240px;padding:24px 28px}
+  .topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;flex-wrap:wrap;gap:12px}
+  .topbar h2{font-size:22px}
+  .topbar .subtitle{color:var(--muted);font-size:13px;margin-top:2px}
+  .topbar-actions{display:flex;gap:10px;align-items:center}
+  .btn{padding:9px 16px;border-radius:8px;border:1px solid transparent;font-size:13px;font-weight:600;display:inline-flex;align-items:center;gap:6px}
+  .btn-primary{background:var(--primary);color:#fff}
+  .btn-primary:hover{background:var(--primary-dark)}
+  .btn-outline{background:#fff;border-color:var(--border);color:var(--text)}
+  .btn-outline:hover{background:#f8fafc}
+  .btn-danger{background:var(--red-light);color:var(--red)}
+  .btn-sm{padding:5px 10px;font-size:12px;border-radius:6px}
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:16px;margin-bottom:22px}
+  .stat-card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:18px}
+  .stat-card .label{color:var(--muted);font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.4px}
+  .stat-card .value{font-size:26px;font-weight:700;margin-top:6px}
+  .stat-card .hint{font-size:12px;color:var(--muted);margin-top:4px}
+  .stat-card .ico{font-size:22px}
+  .panel{background:var(--card);border:1px solid var(--border);border-radius:12px;overflow:hidden;margin-bottom:22px}
+  .panel-head{padding:14px 18px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+  .panel-head h3{font-size:15px}
+  .panel-body{padding:18px}
+  table{width:100%;border-collapse:collapse}
+  th{text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);padding:10px 14px;background:#f8fafc;border-bottom:1px solid var(--border)}
+  td{padding:11px 14px;border-bottom:1px solid var(--border);vertical-align:middle}
+  tr:last-child td{border-bottom:none}
+  tbody tr:hover{background:#f8fafc}
+  .table-wrap{overflow-x:auto}
+  .badge{display:inline-block;padding:3px 10px;border-radius:99px;font-size:11.5px;font-weight:600}
+  .b-green{background:var(--green-light);color:var(--green)}
+  .b-blue{background:var(--primary-light);color:var(--primary)}
+  .b-amber{background:var(--amber-light);color:var(--amber)}
+  .b-red{background:var(--red-light);color:var(--red)}
+  .b-gray{background:#f1f5f9;color:var(--muted)}
+  .toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  .toolbar input,.toolbar select{padding:8px 12px;border:1px solid var(--border);border-radius:8px;font-size:13px;background:#fff;min-width:180px}
+  .grid-2{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+  @media(max-width:1100px){.grid-2{grid-template-columns:1fr}}
+  .modal-overlay{display:none;position:fixed;inset:0;background:rgba(15,23,42,.55);z-index:100;align-items:flex-start;justify-content:center;overflow-y:auto;padding:40px 16px}
+  .modal-overlay.open{display:flex}
+  .modal{background:#fff;border-radius:14px;width:100%;max-width:560px;box-shadow:0 20px 50px rgba(0,0,0,.3)}
+  .modal-head{padding:16px 20px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center}
+  .modal-head h3{font-size:16px}
+  .modal-close{border:none;background:none;font-size:20px;color:var(--muted)}
+  .modal-body{padding:20px}
+  .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .form-group{display:flex;flex-direction:column;gap:5px}
+  .form-group.full{grid-column:1/-1}
+  .form-group label{font-size:12px;font-weight:600;color:var(--muted)}
+  .form-group input,.form-group select,.form-group textarea{padding:9px 12px;border:1px solid var(--border);border-radius:8px;font-size:13px;font-family:inherit}
+  .modal-foot{padding:14px 20px;border-top:1px solid var(--border);display:flex;justify-content:flex-end;gap:10px}
+  .progress{height:8px;background:#e2e8f0;border-radius:99px;overflow:hidden;min-width:90px}
+  .progress>div{height:100%;background:var(--primary);border-radius:99px}
+  .empty{text-align:center;padding:40px 20px;color:var(--muted)}
+  .empty .ico{font-size:34px;margin-bottom:8px}
+  .toast{position:fixed;bottom:24px;right:24px;background:var(--text);color:#fff;padding:12px 20px;border-radius:10px;font-size:13px;box-shadow:0 10px 30px rgba(0,0,0,.25);opacity:0;transform:translateY(10px);transition:.25s;z-index:200;pointer-events:none}
+  .toast.show{opacity:1;transform:none}
+  .bars{display:flex;align-items:flex-end;gap:14px;height:150px;padding:0 4px}
+  .bar-item{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;justify-content:flex-end}
+  .bar-item .bar{width:100%;max-width:46px;background:var(--primary);border-radius:6px 6px 0 0;min-height:3px}
+  .bar-item .bar-val{font-size:11px;color:var(--muted);font-weight:600}
+  .bar-item .bar-lbl{font-size:11px;color:var(--muted)}
+  .days-row{display:grid;grid-template-columns:repeat(7,1fr);gap:10px}
+  .day-col{background:#f8fafc;border:1px solid var(--border);border-radius:10px;padding:10px;min-height:130px}
+  .day-col h4{font-size:12px;color:var(--muted);text-transform:uppercase;margin-bottom:8px;text-align:center}
+  .lesson-chip{background:#fff;border:1px solid var(--border);border-left:3px solid var(--primary);border-radius:7px;padding:7px 9px;font-size:11.5px;margin-bottom:6px;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+  .lesson-chip b{display:block;font-size:12px}
+  .lesson-chip.done{border-left-color:var(--green)}
+  @media(max-width:900px){
+    .sidebar{width:64px}
+    .brand h1,.brand p,.nav button span.txt,.sidebar-footer{display:none}
+    .nav button{justify-content:center}
+    .main{margin-left:64px;padding:16px}
+    .form-grid{grid-template-columns:1fr}
+  }
+  @media print{.sidebar,.topbar-actions,.toolbar,.btn{display:none!important}.main{margin:0}}
+</style>
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="logo">🚗</div>
+      <h1>Auto École<br>Diarra et Frères</h1>
+      <p>Bamako · Mali</p>
+    </div>
+    <nav class="nav" id="nav"></nav>
+    <div class="sidebar-footer">© 2025 Diarra et Frères</div>
+  </aside>
+  <main class="main"><div id="view"></div></main>
+</div>
+
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal">
+    <div class="modal-head">
+      <h3 id="modalTitle"></h3>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-body" id="modalBody"></div>
+    <div class="modal-foot" id="modalFoot"></div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ===== État & stockage ===== */
+const STORE_KEY = 'aedf_data_v1';
+const fmtFCFA = n => new Intl.NumberFormat('fr-FR').format(n||0) + ' FCFA';
+const fmtDate = d => d ? new Date(d+'T00:00:00').toLocaleDateString('fr-FR',{day:'2-digit',month:'short',year:'numeric'}) : '—';
+const todayISO = () => new Date().toISOString().slice(0,10);
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2,7);
+
+let DB = load();
+
+function defaultData(){
+  return {
+    eleves:[
+      {id:uid(),nom:'Traoré',prenom:'Fatoumata',tel:'+223 76 12 34 56',categorie:'B',statut:'En formation',progression:60,dateInscription:'2025-09-12',adresse:'Hamdallaye'},
+      {id:uid(),nom:'Keïta',prenom:'Ibrahim',tel:'+223 66 98 76 54',categorie:'A',statut:'En formation',progression:35,dateInscription:'2025-10-03',adresse:'Kalaban Coura'},
+      {id:uid(),nom:'Coulibaly',prenom:'Aminata',tel:'+223 70 45 67 89',categorie:'B',statut:'Admis',progression:100,dateInscription:'2025-05-20',adresse:'Badalabougou'},
+      {id:uid(),nom:'Sissoko',prenom:'Moussa',tel:'+223 78 23 45 67',categorie:'C',statut:'En formation',progression:20,dateInscription:'2025-10-28',adresse:'Sogoniko'},
+      {id:uid(),nom:'Diarra',prenom:'Aïcha',tel:'+223 79 88 77 66',categorie:'B',statut:'En attente',progression:0,dateInscription:'2025-11-10',adresse:'Magnambougou'}
+    ],
+    moniteurs:[
+      {id:uid(),nom:'Diarra',prenom:'Sekou',tel:'+223 76 00 11 22',specialite:'Conduite',vehiculePrefere:'VT-100-MA',dateEmbauche:'2022-01-15',actif:true},
+      {id:uid(),nom:'Konaté',prenom:'Mariam',tel:'+223 65 44 33 22',specialite:'Code',vehiculePrefere:'—',dateEmbauche:'2023-03-01',actif:true},
+      {id:uid(),nom:'Bagayoko',prenom:'Yves',tel:'+223 66 55 44 33',specialite:'Conduite',vehiculePrefere:'VT-200-MA',dateEmbauche:'2024-06-10',actif:true}
+    ],
+    vehicules:[
+      {id:uid(),immatriculation:'VT-100-MA',marque:'Toyota',modele:'Corolla',categorie:'B',annee:2019,statut:'Disponible',km:84500},
+      {id:uid(),immatriculation:'VT-200-MA',marque:'Suzuki',modele:'Swift',categorie:'B',annee:2021,statut:'Disponible',km:41200},
+      {id:uid(),immatriculation:'MT-300-MA',marque:'Yamaha',modele:'MT-07',categorie:'A',annee:2022,statut:'En maintenance',km:15700},
+      {id:uid(),immatriculation:'CT-400-MA',marque:'Renault',modele:'Kerax',categorie:'C',annee:2017,statut:'Disponible',km:132000}
+    ],
+    lecons:[
+      {id:uid(),eleveId:'',moniteurId:'',vehiculeId:'',date:'2025-11-17',heure:'09:00',duree:2,type:'Conduite',statut:'Planifiée',notes:''},
+      {id:uid(),eleveId:'',moniteurId:'',vehiculeId:'',date:'2025-11-18',heure:'15:00',duree:1,type:'Conduite',statut:'Planifiée',notes:''},
+      {id:uid(),eleveId:'',moniteurId:'',vehiculeId:'',date:'2025-11-14',heure:'11:00',duree:1,type:'Code',statut:'Terminée',notes:''}
+    ],
+    paiements:[
+      {id:uid(),eleveId:'',montant:75000,date:'2025-09-12',mode:'Espèces',motif:'Inscription (forfait B)'},
+      {id:uid(),eleveId:'',montant:30000,date:'2025-10-20',mode:'Orange Money',motif:'Acompte leçons'},
+      {id:uid(),eleveId:'',montant:60000,date:'2025-11-05',mode:'Espèces',motif:'Solde formation'}
+    ],
+    examens:[
+      {id:uid(),eleveId:'',type:'Code',date:'2025-10-01',resultat:'Admis',note:''},
+      {id:uid(),eleveId:'',type:'Conduite',date:'2025-11-08',resultat:'Admis',note:''},
+      {id:uid(),eleveId:'',type:'Conduite',date:'2025-11-12',resultat:'Ajourné',note:'Créneau à revoir'}
+    ]
+  };
+}
+
+function seedIdsOn(d){
+  const e=d.eleves, m=d.moniteurs, v=d.vehicules;
+  if(d.lecons[0])Object.assign(d.lecons[0],{eleveId:e[0]?e[0].id:'',moniteurId:m[0]?m[0].id:'',vehiculeId:v[0]?v[0].id:''});
+  if(d.lecons[1])Object.assign(d.lecons[1],{eleveId:e[1]?e[1].id:'',moniteurId:m[2]?m[2].id:'',vehiculeId:v[1]?v[1].id:''});
+  if(d.lecons[2])Object.assign(d.lecons[2],{eleveId:e[0]?e[0].id:'',moniteurId:m[1]?m[1].id:'',vehiculeId:v[0]?v[0].id:''});
+  if(d.paiements[0])d.paiements[0].eleveId=e[0]?e[0].id:'';
+  if(d.paiements[1])d.paiements[1].eleveId=e[1]?e[1].id:'';
+  if(d.paiements[2])d.paiements[2].eleveId=e[2]?e[2].id:'';
+  if(d.examens[0])d.examens[0].eleveId=e[0]?e[0].id:'';
+  if(d.examens[1])d.examens[1].eleveId=e[2]?e[2].id:'';
+  if(d.examens[2])d.examens[2].eleveId=e[1]?e[1].id:'';
+}
+
+function load(){
+  try{
+    const raw=localStorage.getItem(STORE_KEY);
+    if(raw){const d=JSON.parse(raw); if(d&&d.eleves)return d;}
+  }catch(e){}
+  const d=defaultData(); seedIdsOn(d); return d;
+}
+function save(){localStorage.setItem(STORE_KEY,JSON.stringify(DB));}
+if(!DB.__seeded){DB.__seeded=true;save();}
+
+/* ===== Helpers ===== */
+const byId = (list,id)=>list.find(x=>x.id===id);
+const eleveNom = id => {const e=byId(DB.eleves,id); return e?e.prenom+' '+e.nom:'—';};
+const moniteurNom = id => {const m=byId(DB.moniteurs,id); return m?m.prenom+' '+m.nom:'—';};
+function totalEleve(id){return DB.paiements.filter(function(p){return p.eleveId===id;}).reduce(function(s,p){return s+Number(p.montant||0);},0);}
+function statutBadge(s){
+  const map={'Admis':'b-green','Terminée':'b-green','Disponible':'b-green','En formation':'b-blue','Planifiée':'b-blue','En attente':'b-amber','En maintenance':'b-amber','Ajourné':'b-red','Annulée':'b-red'};
+  return '<span class="badge '+(map[s]||'b-gray')+'">'+esc(s||'—')+'</span>';
+}
+function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(function(){t.classList.remove('show');},2600);}
+function esc(s){return String(s===undefined||s===null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+
+/* ===== Navigation ===== */
+const PAGES=[
+  {id:'dashboard',icon:'📊',label:'Tableau de bord'},
+  {id:'eleves',icon:'🎓',label:'Élèves'},
+  {id:'moniteurs',icon:'👤',label:'Moniteurs'},
+  {id:'vehicules',icon:'🚙',label:'Véhicules'},
+  {id:'lecons',icon:'🗓️',label:'Leçons & planning'},
+  {id:'paiements',icon:'💰',label:'Paiements'},
+  {id:'examens',icon:'📝',label:'Examens'},
+  {id:'parametres',icon:'⚙️',label:'Sauvegarde'}
+];
+let currentPage='dashboard';
+
+function renderNav(){
+  document.getElementById('nav').innerHTML=PAGES.map(function(p){
+    return '<button class="'+(p.id===currentPage?'active':'')+'" onclick="go(\''+p.id+'\')">'+
+      '<span class="icon">'+p.icon+'</span><span class="txt">'+p.label+'</span></button>';
+  }).join('');
+}
+function go(page){currentPage=page;renderNav();render();window.scrollTo(0,0);}
+function render(){
+  const r={dashboard:renderDashboard,eleves:renderEleves,moniteurs:renderMoniteurs,vehicules:renderVehicules,
+           lecons:renderLecons,paiements:renderPaiements,examens:renderExamens,parametres:renderParametres};
+  document.getElementById('view').innerHTML=(r[currentPage]||renderDashboard)();
+}
+
+/* ===== Tableau de bord ===== */
+function renderDashboard(){
+  const moisCourant=new Date().toISOString().slice(0,7);
+  const recettesMois=DB.paiements.filter(function(p){return (p.date||'').startsWith(moisCourant);}).reduce(function(s,p){return s+Number(p.montant||0);},0);
+  const leconsPlanifiees=DB.lecons.filter(function(l){return l.statut==='Planifiée';}).length;
+  const admis=DB.eleves.filter(function(e){return e.statut==='Admis';}).length;
+  const tauxReussite=DB.examens.length?Math.round(DB.examens.filter(function(x){return x.resultat==='Admis';}).length/DB.examens.length*100):0;
+  const enFormation=DB.eleves.filter(function(e){return e.statut==='En formation';}).length;
+  const vehDispo=DB.vehicules.filter(function(v){return v.statut==='Disponible';}).length;
+
+  const derniersPaiements=DB.paiements.slice().sort(function(a,b){return (b.date||'').localeCompare(a.date||'');}).slice(0,5);
+  const prochainesLecons=DB.lecons.filter(function(l){return l.statut==='Planifiée';})
+    .sort(function(a,b){return (a.date+a.heure).localeCompare(b.date+b.heure);}).slice(0,5);
+
+  const moisLabels=[];const now=new Date();
+  for(let i=5;i>=0;i--){const d=new Date(now.getFullYear(),now.getMonth()-i,1);moisLabels.push({key:d.toISOString().slice(0,7),lbl:d.toLocaleDateString('fr-FR',{month:'short'})});}
+  let maxVal=1;
+  const vals=moisLabels.map(function(m){
+    return DB.paiements.filter(function(p){return (p.date||'').startsWith(m.key);}).reduce(function(s,p){return s+Number(p.montant||0);},0);
+  });
+  vals.forEach(function(v){if(v>maxVal)maxVal=v;});
+  const bars=moisLabels.map(function(m,i){
+    const val=vals[i];
+    return '<div class="bar-item"><span class="bar-val">'+(val?Math.round(val/1000)+'k':'')+'</span>'+
+      '<div class="bar" style="height:'+Math.round(val/maxVal*100)+'%"></div><span class="bar-lbl">'+m.lbl+'</span></div>';
+  }).join('');
+
+  const repartition=['A','B','C'].map(function(c){
+    const n=DB.eleves.filter(function(e){return e.categorie===c;}).length;
+    const pct=DB.eleves.length?Math.round(n/DB.eleves.length*100):0;
+    return '<div style="margin-bottom:12px"><div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px"><b>Catégorie '+c+'</b><span>'+n+' élève(s)</span></div>'+
+      '<div class="progress"><div style="width:'+pct+'%"></div></div></div>';
+  }).join('');
+
+  return `<div class="topbar">
+    <div><h2>Tableau de bord</h2><div class="subtitle">Vue d'ensemble — ${new Date().toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}</div></div>
+    <div class="topbar-actions"><button class="btn btn-primary" onclick="openLeconForm()">＋ Nouvelle leçon</button></div>
+  </div>
+  <div class="stats">
+    <div class="stat-card"><div class="label"><span class="ico">🎓</span> Élèves inscrits</div><div class="value">${DB.eleves.length}</div><div class="hint">${enFormation} en formation · ${admis} admis</div></div>
+    <div class="stat-card"><div class="label"><span class="ico">🗓️</span> Leçons planifiées</div><div class="value">${leconsPlanifiees}</div><div class="hint">${DB.lecons.length} leçons au total</div></div>
+    <div class="stat-card"><div class="label"><span class="ico">💰</span> Recettes du mois</div><div class="value">${fmtFCFA(recettesMois)}</div><div class="hint">${DB.paiements.length} paiements enregistrés</div></div>
+    <div class="stat-card"><div class="label"><span class="ico">📝</span> Taux de réussite</div><div class="value">${tauxReussite}%</div><div class="hint">${DB.examens.length} examen(s) passé(s)</div></div>
+    <div class="stat-card"><div class="label"><span class="ico">🚙</span> Véhicules disponibles</div><div class="value">${vehDispo}/${DB.vehicules.length}</div><div class="hint">${DB.moniteurs.filter(function(m){return m.actif;}).length} moniteur(s) actif(s)</div></div>
+  </div>
+  <div class="grid-2">
+    <div class="panel"><div class="panel-head"><h3>💵 Recettes des 6 derniers mois</h3></div>
+      <div class="panel-body"><div class="bars">${bars}</div></div></div>
+    <div class="panel"><div class="panel-head"><h3>🎓 Répartition par catégorie</h3></div>
+      <div class="panel-body">${repartition}</div></div>
+  </div>
+  <div class="grid-2">
+    <div class="panel"><div class="panel-head"><h3>🗓️ Prochaines leçons</h3><button class="btn btn-outline btn-sm" onclick="go('lecons')">Tout voir</button></div>
+      <div class="table-wrap"><table><thead><tr><th>Date</th><th>Élève</th><th>Moniteur</th><th>Statut</th></tr></thead><tbody>
+      ${prochainesLecons.length?prochainesLecons.map(function(l){return '<tr><td><b>'+fmtDate(l.date)+'</b><br><small style="color:var(--muted)">'+esc(l.heure)+'</small></td><td>'+esc(eleveNom(l.eleveId))+'</td><td>'+esc(moniteurNom(l.moniteurId))+'</td><td>'+statutBadge(l.statut)+'</td></tr>';}).join('')
+      :'<tr><td colspan="4" class="empty">Aucune leçon planifiée</td></tr>'}
+      </tbody></table></div></div>
+    <div class="panel"><div class="panel-head"><h3>💰 Derniers paiements</h3><button class="btn btn-outline btn-sm" onclick="go('paiements')">Tout voir</button></div>
+      <div class="table-wrap"><table><thead><tr><th>Date</th><th>Élève</th><th>Montant</th><th>Mode</th></tr></thead><tbody>
+      ${derniersPaiements.length?derniersPaiements.map(function(p){return '<tr><td>'+fmtDate(p.date)+'</td><td>'+esc(eleveNom(p.eleveId))+'</td><td><b>'+fmtFCFA(p.montant)+'</b></td><td>'+esc(p.mode)+'</td></tr>';}).join('')
+      :'<tr><td colspan="4" class="empty">Aucun paiement</td></tr>'}
+      </tbody></table></div></div>
+  </div>`;
+}
+
+/* ===== Élèves ===== */
+let filtreEleves='';
+function renderEleves(){
+  const q=filtreEleves.toLowerCase();
+  const list=DB.eleves.filter(function(e){return (e.nom+' '+e.prenom+' '+e.categorie).toLowerCase().indexOf(q)>=0;});
+  return `<div class="topbar">
+    <div><h2>Élèves</h2><div class="subtitle">${DB.eleves.length} élève(s) inscrit(s)</div></div>
+    <div class="topbar-actions"><button class="btn btn-primary" onclick="openEleveForm()">＋ Nouvel élève</button></div>
+  </div>
+  <div class="panel">
+    <div class="panel-head"><div class="toolbar">
+      <input placeholder="🔍 Rechercher un élève…" value="${esc(filtreEleves)}" oninput="filtreEleves=this.value;render()">
+      <select onchange="filtreEleves=this.value;render()">
+        <option value="">Toutes catégories</option>
+        ${['A','B','C'].map(function(c){return '<option value="'+c+'"'+(filtreEleves===c?' selected':'')+'>Catégorie '+c+'</option>';}).join('')}
+      </select>
+    </div></div>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Nom complet</th><th>Téléphone</th><th>Catégorie</th><th>Statut</th><th>Progression</th><th>Total payé</th><th>Inscription</th><th></th></tr></thead>
+      <tbody>
+      ${list.length?list.map(function(e){return '<tr>'+
+        '<td><b>'+esc(e.prenom)+' '+esc(e.nom)+'</b><br><small style="color:var(--muted)">'+esc(e.adresse||'')+'</small></td>'+
+        '<td>'+esc(e.tel)+'</td><td><span class="badge b-blue">Cat. '+esc(e.categorie)+'</span></td>'+
+        '<td>'+statutBadge(e.statut)+'</td>'+
+        '<td><div style="display:flex;align-items:center;gap:8px"><div class="progress"><div style="width:'+(e.progression||0)+'%"></div></div><small>'+(e.progression||0)+'%</small></div></td>'+
+        '<td><b>'+fmtFCFA(totalEleve(e.id))+'</b></td><td>'+fmtDate(e.dateInscription)+'</td>'+
+        '<td style="white-space:nowrap"><button class="btn btn-outline btn-sm" onclick="openEleveForm(\''+e.id+'\')">✏️</button> '+
+        '<button class="btn btn-danger btn-sm" onclick="supprimer(\'eleves\',\''+e.id+'\')">🗑️</button></td></tr>';}).join('')
+      :'<tr><td colspan="8" class="empty"><div class="ico">🎓</div>Aucun élève trouvé</td></tr>'}
+      </tbody></table></div>
+  </div>`;
+}
+function openEleveForm(id){
+  const e=id?byId(DB.eleves,id):{};
+  openModal(id?'Modifier l\'élève':'Nouvel élève',`
+    <div class="form-grid">
+      <div class="form-group"><label>Nom *</label><input id="f_nom" value="${esc(e.nom||'')}"></div>
+      <div class="form-group"><label>Prénom *</label><input id="f_prenom" value="${esc(e.prenom||'')}"></div>
+      <div class="form-group"><label>Téléphone</label><input id="f_tel" value="${esc(e.tel||'')}" placeholder="+223 ..."></div>
+      <div class="form-group"><label>Catégorie *</label><select id="f_categorie">${['A','B','C'].map(function(c){return '<option'+(e.categorie===c?' selected':'')+'>'+c+'</option>';}).join('')}</select></div>
+      <div class="form-group"><label>Statut</label><select id="f_statut">${['En attente','En formation','Admis','Abandon'].map(function(s){return '<option'+(e.statut===s?' selected':'')+'>'+s+'</option>';}).join('')}</select></div>
+      <div class="form-group"><label>Date d'inscription</label><input type="date" id="f_date" value="${e.dateInscription||todayISO()}"></div>
+      <div class="form-group"><label>Progression (%)</label><input type="number" id="f_prog" min="0" max="100" value="${e.progression||0}"></div>
+      <div class="form-group"><label>Adresse / quartier</label><input id="f_adresse" value="${esc(e.adresse||'')}"></div>
+    </div>`,
+    [{label:'Annuler',cls:'btn-outline',fn:closeModal},
+     {label:id?'Enregistrer':'Ajouter l\'élève',cls:'btn-primary',fn:function(){
+        const g=function(i){return document.getElementById(i).value;};
+        const nom=g('f_nom').trim(),prenom=g('f_prenom').trim();
+        if(!nom||!prenom)return toast('Nom et prénom obligatoires');
+        const data={nom:nom,prenom:prenom,tel:g('f_tel').trim(),categorie:g('f_categorie'),statut:g('f_statut'),
+          progression:Math.max(0,Math.min(100,Number(g('f_prog'))||0)),
+          dateInscription:g('f_date'),adresse:g('f_adresse').trim()};
+        if(id)Object.assign(byId(DB.eleves,id),data);else DB.eleves.push(Object.assign({id:uid()},data));
+        save();closeModal();render();toast(id?'Élève modifié ✅':'Élève ajouté ✅');
+     }}]);
+}
+
+/* ===== Moniteurs ===== */
+function renderMoniteurs(){
+  return `<div class="topbar">
+    <div><h2>Moniteurs</h2><div class="subtitle">${DB.moniteurs.length} moniteur(s)</div></div>
+    <div class="topbar-actions"><button class="btn btn-primary" onclick="openMoniteurForm()">＋ Nouveau moniteur</button></div>
+  </div>
+  <div class="panel"><div class="table-wrap"><table>
+    <thead><tr><th>Nom complet</th><th>Téléphone</th><th>Spécialité</th><th>Véhicule attitré</th><th>Embauche</th><th>Statut</th><th></th></tr></thead>
+    <tbody>
+    ${DB.moniteurs.length?DB.moniteurs.map(function(m){return '<tr>'+
+      '<td><b>'+esc(m.prenom)+' '+esc(m.nom)+'</b></td><td>'+esc(m.tel)+'</td><td>'+esc(m.specialite)+'</td>'+
+      '<td>'+esc(m.vehiculePrefere||'—')+'</td><td>'+fmtDate(m.dateEmbauche)+'</td>'+
+      '<td>'+(m.actif?'<span class="badge b-green">Actif</span>':'<span class="badge b-gray">Inactif</span>')+'</td>'+
+      '<td style="white-space:nowrap"><button class="btn btn-outline btn-sm" onclick="openMoniteurForm(\''+m.id+'\')">✏️</button> '+
+      '<button class="btn btn-danger btn-sm" onclick="supprimer(\'moniteurs\',\''+m.id+'\')">🗑️</button></td></tr>';}).join('')
+    :'<tr><td colspan="7" class="empty"><div class="ico">👤</div>Aucun moniteur</td></tr>'}
+    </tbody></table></div></div>`;
+}
+function openMoniteurForm(id){
+  const m=id?byId(DB.moniteurs,id):{};
+  openModal(id?'Modifier le moniteur':'Nouveau moniteur',`
+    <div class="form-grid">
+      <div class="form-group"><label>Nom *</label><input id="f_nom" value="${esc(m.nom||'')}"></div>
+      <div class="form-group"><label>Prénom *</label><input id="f_prenom" value="${esc(m.prenom||'')}"></div>
+      <div class="form-group"><label>Téléphone</label><input id="f_tel" value="${esc(m.tel||'')}"></div>
+      <div class="form-group"><label>Spécialité</label><select id="f_spec">${['Code','Conduite','Code & Conduite'].map(function(s){return '<option'+(m.specialite===s?' selected':'')+'>'+s+'</option>';}).join('')}</select></div>
+      <div class="form-group"><label>Véhicule attitré</label><select id="f_veh"><option value="—">—</option>${DB.vehicules.map(function(v){return '<option'+(m.vehiculePrefere===v.immatriculation?' selected':'')+'>'+esc(v.immatriculation)+'</option>';}).join('')}</select></div>
+      <div class="form-group"><label>Date d'embauche</label><input type="date" id="f_date" value="${m.dateEmbauche||todayISO()}"></div>
+      <div class="form-group full"><label>Statut</label><select id="f_actif"><option value="true"${m.actif!==false?' selected':''}>Actif</option><option value="false"${m.actif===false?' selected':''}>Inactif</option></select></div>
+    </div>`,
+    [{label:'Annuler',cls:'btn-outline',fn:closeModal},
+     {label:id?'Enregistrer':'Ajouter',cls:'btn-primary',fn:function(){
+        const g=function(i){return document.getElementById(i).value;};
+        const nom=g('f_nom').trim(),prenom=g('f_prenom').trim();
+        if(!nom||!prenom)return toast('Nom et prénom obligatoires');
+        const data={nom:nom,prenom:prenom,tel:g('f_tel').trim(),specialite:g('f_spec'),
+          vehiculePrefere:g('f_veh'),dateEmbauche:g('f_date'),actif:g('f_actif')==='true'};
+        if(id)Object.assign(byId(DB.moniteurs,id),data);else DB.moniteurs.push(Object.assign({id:uid()},data));
+        save();closeModal();render();toast(id?'Moniteur modifié ✅':'Moniteur ajouté ✅');
+     }}]);
+}
+
+/* ===== Véhicules ===== */
+function renderVehicules(){
+  return `<div class="topbar">
+    <div><h2>Véhicules</h2><div class="subtitle">${DB.vehicules.length} véhicule(s) dans la flotte</div></div>
+    <div class="topbar-actions"><button class="btn btn-primary" onclick="openVehiculeForm()">＋ Nouveau véhicule</button></div>
+  </div>
+  <div class="panel"><div class="table-wrap"><table>
+    <thead><tr><th>Immatriculation</th><th>Marque / Modèle</th><th>Catégorie</th><th>Année</th><th>Kilométrage</th><th>Statut</th><th></th></tr></thead>
+    <tbody>
+    ${DB.vehicules.length?DB.vehicules.map(function(v){return '<tr>'+
+      '<td><b>'+esc(v.immatriculation)+'</b></td><td>'+esc(v.marque)+' '+esc(v.modele)+'</td>'+
+      '<td><span class="badge b-blue">Cat. '+esc(v.categorie)+'</span></td><td>'+(v.annee||'—')+'</td>'+
+      '<td>'+new Intl.NumberFormat('fr-FR').format(v.km||0)+' km</td><td>'+statutBadge(v.statut)+'</td>'+
+      '<td style="white-space:nowrap"><button class="btn btn-outline btn-sm" onclick="openVehiculeForm(\''+v.id+'\')">✏️</button> '+
+      '<button class="btn btn-danger btn-sm" onclick="supprimer(\'vehicules\',\''+v.id+'\')">🗑️</button></td></tr>';}).join('')
+    :'<tr><td colspan="7" class="empty"><div class="ico">🚙</div>Aucun véhicule</td></tr>'}
+    </tbody></table></div></div>`;
+}
+function openVehiculeForm(id){
+  const v=id?byId(DB.vehicules,id):{};
+  openModal(id?'Modifier le véhicule':'Nouveau véhicule',`
+    <div class="form-grid">
+      <div class="form-group"><label>Immatriculation *</label><input id="f_immat" value="${esc(v.immatriculation||'')}" placeholder="VT-000-MA"></div>
+      <div class="form-group"><label>Catégorie *</label><select id="f_cat">${['A','B','C'].map(function(c){return '<option'+(v.categorie===c?' selected':'')+'>'+c+'</option>';}).join('')}</select></div>
+      <div class="form-group"><label>Marque *</label><input id="f_marque" value="${esc(v.marque||'')}"></div>
+      <div class="form-group"><label>Modèle</label><input id="f_modele" value="${esc(v.modele||'')}"></div>
+      <div class="form-group"><label>Année</label><input type="number" id="f_annee" value="${v.annee||new Date().getFullYear()}"></div>
+      <div class="form-group"><label>Kilométrage</label><input type="number" id="f_km" value="${v.km||0}"></div>
+      <div class="form-group full"><label>Statut</label><select id="f_statut">${['Disponible','En maintenance','Hors service'].map(function(s){return '<option'+(v.statut===s?' selected':'')+'>'+s+'</option>';}).join('')}</select></div>
+    </div>`,
+    [{label:'Annuler',cls:'btn-outline',fn:closeModal},
+     {label:id?'Enregistrer':'Ajouter',cls:'btn-primary',fn:function(){
+        const g=function(i){return document.getElementById(i).value;};
+        const immat=g('f_immat').trim(),marque=g('f_marque').trim();
+        if(!immat||!marque)return toast('Immatriculation et marque obligatoires');
+        const data={immatriculation:immat.toUpperCase(),marque:marque,modele:g('f_modele').trim(),
+          categorie:g('f_cat'),annee:Number(g('f_annee'))||null,km:Number(g('f_km'))||0,statut:g('f_statut')};
+        if(id)Object.assign(byId(DB.vehicules,id),data);else DB.vehicules.push(Object.assign({id:uid()},data));
+        save();closeModal();render();toast(id?'Véhicule modifié ✅':'Véhicule ajouté ✅');
+     }}]);
+}
+
+/* ===== Leçons ===== */
+let filtreLeconStatut='';
+function renderLecons(){
+  const lecons=DB.lecons.slice().sort(function(a,b){return (b.date+b.heure).localeCompare(a.date+a.heure);})
+    .filter(function(l){return !filtreLeconStatut||l.statut===filtreLeconStatut;});
+  const days=[];const now=new Date();
+  for(let i=0;i<7;i++){const d=new Date(now);d.setDate(now.getDate()+i);days.push(d);}
+  const planning=days.map(function(d){
+    const iso=d.toISOString().slice(0,10);
+    const ls=DB.lecons.filter(function(l){return l.date===iso&&l.statut!=='Annulée';})
+      .sort(function(a,b){return a.heure.localeCompare(b.heure);});
+    return '<div class="day-col"><h4>'+d.toLocaleDateString('fr-FR',{weekday:'short',day:'numeric'})+'</h4>'+
+      (ls.length?ls.map(function(l){
+        const v=byId(DB.vehicules,l.vehiculeId);
+        return '<div class="lesson-chip'+(l.statut==='Terminée'?' done':'')+'"><b>'+esc(l.heure)+' · '+esc(eleveNom(l.eleveId))+'</b>'+
+          esc(moniteurNom(l.moniteurId))+'<br>'+esc(l.type)+' · '+esc(v?v.immatriculation:'—')+'</div>';
+      }).join(''):'<small style="color:var(--muted)">—</small>')+'</div>';
+  }).join('');
+  return `<div class="topbar">
+    <div><h2>Leçons & planning</h2><div class="subtitle">7 prochains jours · ${DB.lecons.length} leçon(s) enregistrée(s)</div></div>
+    <div class="topbar-actions"><button class="btn btn-primary" onclick="openLeconForm()">＋ Nouvelle leçon</button></div>
+  </div>
+  <div class="panel"><div class="panel-head"><h3>📅 Planning de la semaine</h3></div>
+    <div class="panel-body"><div class="days-row">${planning}</div></div></div>
+  <div class="panel">
+    <div class="panel-head"><h3>📋 Toutes les leçons</h3>
+      <div class="toolbar"><select onchange="filtreLeconStatut=this.value;render()">
+        <option value="">Tous les statuts</option>
+        ${['Planifiée','Terminée','Annulée'].map(function(s){return '<option'+(filtreLeconStatut===s?' selected':'')+'>'+s+'</option>';}).join('')}
+      </select></div></div>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Date & heure</th><th>Élève</th><th>Moniteur</th><th>Véhicule</th><th>Type</th><th>Durée</th><th>Statut</th><th></th></tr></thead>
+      <tbody>
+      ${lecons.length?lecons.map(function(l){
+        const v=byId(DB.vehicules,l.vehiculeId);
+        return '<tr><td><b>'+fmtDate(l.date)+'</b><br><small style="color:var(--muted)">'+esc(l.heure)+'</small></td>'+
+        '<td>'+esc(eleveNom(l.eleveId))+'</td><td>'+esc(moniteurNom(l.moniteurId))+'</td>'+
+        '<td>'+esc(v?v.immatriculation:'—')+'</td><td>'+esc(l.type)+'</td><td>'+(l.duree||1)+' h</td><td>'+statutBadge(l.statut)+'</td>'+
+        '<td style="white-space:nowrap">'+
+        (l.statut==='Planifiée'?'<button class="btn btn-outline btn-sm" title="Marquer terminée" onclick="marquerTerminee(\''+l.id+'\')">✅</button> ':'')+
+        '<button class="btn btn-outline btn-sm" onclick="openLeconForm(\''+l.id+'\')">✏️</button> '+
+        '<button class="btn btn-danger btn-sm" onclick="supprimer(\'lecons\',\''+l.id+'\')">🗑️</button></td></tr>';}).join('')
+      :'<tr><td colspan="8" class="empty"><div class="ico">🗓️</div>Aucune leçon</td></tr>'}
+      </tbody></table></div>
+  </div>`;
+}
+function marquerTerminee(id){
+  const l=byId(DB.lecons,id);if(!l)return;
+  l.statut='Terminée';
+  const e=byId(DB.eleves,l.eleveId);
+  if(e){e.progression=Math.min(100,(e.progression||0)+10);if(e.progression>=100)e.statut='Admis';}
+  save();render();toast('Leçon terminée — progression mise à jour ✅');
+}
+function openLeconForm(id){
+  const l=id?byId(DB.lecons,id):{date:todayISO(),heure:'09:00',duree:1,type:'Conduite',statut:'Planifiée'};
+  openModal(id?'Modifier la leçon':'Nouvelle leçon',`
+    <div class="form-grid">
+      <div class="form-group"><label>Élève *</label><select id="f_eleve"><option value="">— Choisir —</option>
+        ${DB.eleves.map(function(e){return '<option value="'+e.id+'"'+(l.eleveId===e.id?' selected':'')+'>'+esc(e.prenom+' '+e.nom)+' (Cat. '+e.categorie+')</option>';}).join('')}</select></div>
+      <div class="form-group"><label>Moniteur *</label><select id="f_moniteur"><option value="">— Choisir —</option>
+        ${DB.moniteurs.filter(function(m){return m.actif;}).map(function(m){return '<option value="'+m.id+'"'+(l.moniteurId===m.id?' selected':'')+'>'+esc(m.prenom+' '+m.nom)+'</option>';}).join('')}</select></div>
+      <div class="form-group"><label>Véhicule</label><select id="f_veh"><option value="">— Choisir —</option>
+        ${DB.vehicules.map(function(v){return '<option value="'+v.id+'"'+(l.vehiculeId===v.id?' selected':'')+'>'+esc(v.immatriculation)+' · Cat. '+v.categorie+'</option>';}).join('')}</select></div>
+      <div class="form-group"><label>Type</label><select id="f_type">${['Conduite','Code','Conduite + Code'].map(function(t){return '<option'+(l.type===t?' selected':'')+'>'+t+'</option>';}).join('')}</select></div>
+      <div class="form-group"><label>Date *</label><input type="date" id="f_date" value="${l.date||todayISO()}"></div>
+      <div class="form-group"><label>Heure *</label><input type="time" id="f_heure" value="${l.heure||'09:00'}"></div>
+      <div class="form-group"><label>Durée (h)</label><input type="number" id="f_duree" min="1" max="8" value="${l.duree||1}"></div>
+      <div class="form-group"><label>Statut</label><select id="f_statut">${['Planifiée','Terminée','Annulée'].map(function(s){return '<option'+(l.statut===s?' selected':'')+'>'+s+'</option>';}).join('')}</select></div>
+      <div class="form-group full"><label>Notes</label><textarea id="f_notes" rows="2">${esc(l.notes||'')}</textarea></div>
+    </div>`,
+    [{label:'Annuler',cls:'btn-outline',fn:closeModal},
+     {label:id?'Enregistrer':'Planifier',cls:'btn-primary',fn:function(){
+        const g=function(i){return document.getElementById(i).value;};
+        if(!g('f_eleve'))return toast('Sélectionnez un élève');
+        if(!g('f_moniteur'))return toast('Sélectionnez un moniteur');
+        const data={eleveId:g('f_eleve'),moniteurId:g('f_moniteur'),vehiculeId:g('f_veh'),
+          type:g('f_type'),date:g('f_date'),heure:g('f_heure'),
+          duree:Number(g('f_duree'))||1,statut:g('f_statut'),notes:g('f_notes').trim()};
+        if(id)Object.assign(byId(DB.lecons,id),data);else DB.lecons.push(Object.assign({id:uid()},data));
+        save();closeModal();render();toast(id?'Leçon modifiée ✅':'Leçon planifiée ✅');
+     }}]);
+}
+
+/* ===== Paiements ===== */
+function renderPaiements(){
+  const total=DB.paiements.reduce(function(s,p){return s+Number(p.montant||0);},0);
+  const moisCourant=new Date().toISOString().slice(0,7);
+  const mois=DB.paiements.filter(function(p){return (p.date||'').startsWith(moisCourant);}).reduce(function(s,p){return s+Number(p.montant||0);},0);
+  const list=DB.paiements.slice().sort(function(a,b){return (b.date||'').localeCompare(a.date||'');});
+  return `<div class="topbar">
+    <div><h2>Paiements</h2><div class="subtitle">Total encaissé : ${fmtFCFA(total)} · Ce mois : ${fmtFCFA(mois)}</div></div>
+    <div class="topbar-actions"><button class="btn btn-primary" onclick="openPaiementForm()">＋ Nouveau paiement</button></div>
+  </div>
+  <div class="stats">
+    <div class="stat-card"><div class="label">Total encaissé</div><div class="value">${fmtFCFA(total)}</div></div>
+    <div class="stat-card"><div class="label">Ce mois</div><div class="value">${fmtFCFA(mois)}</div></div>
+    <div class="stat-card"><div class="label">Nombre de paiements</div><div class="value">${DB.paiements.length}</div></div>
+    <div class="stat-card"><div class="label">Paiement moyen</div><div class="value">${fmtFCFA(DB.paiements.length?Math.round(total/DB.paiements.length):0)}</div></div>
+  </div>
+  <div class="panel"><div class="table-wrap"><table>
+    <thead><tr><th>Date</th><th>Élève</th><th>Motif</th><th>Mode</th><th>Montant</th><th></th></tr></thead>
+    <tbody>
+    ${list.length?list.map(function(p){return '<tr><td>'+fmtDate(p.date)+'</td><td><b>'+esc(eleveNom(p.eleveId))+'</b></td>'+
+      '<td>'+esc(p.motif||'—')+'</td><td>'+esc(p.mode)+'</td>'+
+      '<td><b style="color:var(--green)">'+fmtFCFA(p.montant)+'</b></td>'+
+      '<td style="white-space:nowrap"><button class="btn btn-outline btn-sm" onclick="openPaiementForm(\''+p.id+'\')">✏️</button> '+
+      '<button class="btn btn-danger btn-sm" onclick="supprimer(\'paiements\',\''+p.id+'\')">🗑️</button></td></tr>';}).join('')
+    :'<tr><td colspan="6" class="empty"><div class="ico">💰</div>Aucun paiement enregistré</td></tr>'}
+    </tbody></table></div></div>`;
+}
+function openPaiementForm(id){
+  const p=id?byId(DB.paiements,id):{date:todayISO(),mode:'Espèces'};
+  openModal(id?'Modifier le paiement':'Nouveau paiement',`
+    <div class="form-grid">
+      <div class="form-group full"><label>Élève *</label><select id="f_eleve"><option value="">— Choisir —</option>
+        ${DB.eleves.map(function(e){return '<option value="'+e.id+'"'+(p.eleveId===e.id?' selected':'')+'>'+esc(e.prenom+' '+e.nom)+'</option>';}).join('')}</select></div>
+      <div class="form-group"><label>Montant (FCFA) *</label><input type="number" id="f_montant" min="0" value="${p.montant||''}" placeholder="50000"></div>
+      <div class="form-group"><label>Date</label><input type="date" id="f_date" value="${p.date||todayISO()}"></div>
+      <div class="form-group"><label>Mode de paiement</label><select id="f_mode">${['Espèces','Orange Money','Moov Money','Virement','Chèque'].map(function(m){return '<option'+(p.mode===m?' selected':'')+'>'+m+'</option>';}).join('')}</select></div>
+      <div class="form-group"><label>Motif</label><input id="f_motif" value="${esc(p.motif||'')}" placeholder="Inscription, acompte, solde…"></div>
+    </div>`,
+    [{label:'Annuler',cls:'btn-outline',fn:closeModal},
+     {label:id?'Enregistrer':'Encaisser',cls:'btn-primary',fn:function(){
+        const g=function(i){return document.getElementById(i).value;};
+        if(!g('f_eleve'))return toast('Sélectionnez un élève');
+        const montant=Number(g('f_montant'));
+        if(!montant||montant<=0)return toast('Montant invalide');
+        const data={eleveId:g('f_eleve'),montant:montant,date:g('f_date'),mode:g('f_mode'),motif:g('f_motif').trim()};
+        if(id)Object.assign(byId(DB.paiements,id),data);else DB.paiements.push(Object.assign({id:uid()},data));
+        save();closeModal();render();toast(id?'Paiement modifié ✅':'Paiement enregistré ✅');
+     }}]);
+}
+
+/* ===== Examens ===== */
+function renderExamens(){
+  const list=DB.examens.slice().sort(function(a,b){return (b.date||'').localeCompare(a.date||'');});
+  const admis=DB.examens.filter(function(x){return x.resultat==='Admis';}).length;
+  const taux=DB.examens.length?Math.round(admis/DB.examens.length*100):0;
+  return `<div class="topbar">
+    <div><h2>Examens</h2><div class="subtitle">Taux de réussite : ${taux}% (${admis}/${DB.examens.length})</div></div>
+    <div class="topbar-actions"><button class="btn btn-primary" onclick="openExamenForm()">＋ Nouvel examen</button></div>
+  </div>
+  <div class="panel"><div class="table-wrap"><table>
+    <thead><tr><th>Date</th><th>Élève</th><th>Type d'examen</th><th>Résultat</th><th>Observations</th><th></th></tr></thead>
+    <tbody>
+    ${list.length?list.map(function(x){return '<tr><td><b>'+fmtDate(x.date)+'</b></td><td>'+esc(eleveNom(x.eleveId))+'</td>'+
+      '<td><span class="badge '+(x.type==='Code'?'b-amber':'b-blue')+'">'+esc(x.type)+'</span></td>'+
+      '<td>'+statutBadge(x.resultat)+'</td><td>'+esc(x.note||'—')+'</td>'+
+      '<td style="white-space:nowrap"><button class="btn btn-outline btn-sm" onclick="openExamenForm(\''+x.id+'\')">✏️</button> '+
+      '<button class="btn btn-danger btn-sm" onclick="supprimer(\'examens\',\''+x.id+'\')">🗑️</button></td></tr>';}).join('')
+    :'<tr><td colspan="6" class="empty"><div class="ico">📝</div>Aucun examen enregistré</td></tr>'}
+    </tbody></table></div></div>`;
+}
+function openExamenForm(id){
+  const x=id?byId(DB.examens,id):{date:todayISO(),type:'Code',resultat:'En attente'};
+  openModal(id?'Modifier l\'examen':'Nouvel examen',`
+    <div class="form-grid">
+      <div class="form-group full"><label>Élève *</label><select id="f_eleve"><option value="">— Choisir —</option>
+        ${DB.eleves.map(function(e){return '<option value="'+e.id+'"'+(x.eleveId===e.id?' selected':'')+'>'+esc(e.prenom+' '+e.nom)+'</option>';}).join('')}</select></div>
+      <div class="form-group"><label>Type</label><select id="f_type">${['Code','Conduite'].map(function(t){return '<option'+(x.type===t?' selected':'')+'>'+t+'</option>';}).join('')}</select></div>
+      <div class="form-group"><label>Date</label><input type="date" id="f_date" value="${x.date||todayISO()}"></div>
+      <div class="form-group"><label>Résultat</label><select id="f_res">${['En attente','Admis','Ajourné'].map(function(r){return '<option'+(x.resultat===r?' selected':'')+'>'+r+'</option>';}).join('')}</select></div>
+      <div class="form-group"><label>Observations</label><input id="f_note" value="${esc(x.note||'')}"></div>
+    </div>`,
+    [{label:'Annuler',cls:'btn-outline',fn:closeModal},
+     {label:id?'Enregistrer':'Ajouter',cls:'btn-primary',fn:function(){
+        const g=function(i){return document.getElementById(i).value;};
+        if(!g('f_eleve'))return toast('Sélectionnez un élève');
+        const data={eleveId:g('f_eleve'),type:g('f_type'),date:g('f_date'),resultat:g('f_res'),note:g('f_note').trim()};
+        if(id)Object.assign(byId(DB.examens,id),data);
+        else{
+          DB.examens.push(Object.assign({id:uid()},data));
+          if(g('f_res')==='Admis'){const e=byId(DB.eleves,g('f_eleve'));if(e){e.statut='Admis';e.progression=100;}}
+        }
+        save();closeModal();render();toast(id?'Examen modifié ✅':'Examen enregistré ✅');
+     }}]);
+}
+
+/* ===== Sauvegarde ===== */
+function renderParametres(){
+  return `<div class="topbar"><div><h2>Sauvegarde & données</h2><div class="subtitle">Exporter, importer ou réinitialiser les données de l'auto-école</div></div></div>
+  <div class="grid-2">
+    <div class="panel"><div class="panel-head"><h3>📦 Exporter</h3></div>
+      <div class="panel-body">
+        <p style="color:var(--muted);margin-bottom:14px">Téléchargez toutes les données (élèves, moniteurs, véhicules, leçons, paiements, examens) au format JSON.</p>
+        <button class="btn btn-primary" onclick="exportData()">⬇️ Télécharger la sauvegarde</button>
+      </div></div>
+    <div class="panel"><div class="panel-head"><h3>📥 Importer</h3></div>
+      <div class="panel-body">
+        <p style="color:var(--muted);margin-bottom:14px">Restaurez une sauvegarde JSON précédemment exportée. Les données actuelles seront remplacées.</p>
+        <input type="file" id="importFile" accept=".json" style="margin-bottom:12px">
+        <br><button class="btn btn-primary" onclick="importData()">Restaurer</button>
+      </div></div>
+  </div>
+  <div class="panel"><div class="panel-head"><h3>⚠️ Réinitialisation</h3></div>
+    <div class="panel-body">
+      <p style="color:var(--muted);margin-bottom:14px">Supprime toutes les données et restaure le jeu de démonstration.</p>
+      <button class="btn btn-danger" onclick="reinitialiser()">🗑️ Réinitialiser toutes les données</button>
+    </div></div>
+  <div class="panel"><div class="panel-head"><h3>🖨️ Impression</h3></div>
+    <div class="panel-body"><p style="color:var(--muted);margin-bottom:14px">Imprimez la page courante (liste d'élèves, planning, reçus…).</p>
+    <button class="btn btn-outline" onclick="window.print()">🖨️ Imprimer</button></div></div>`;
+}
+function exportData(){
+  const blob=new Blob([JSON.stringify(DB,null,2)],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);
+  a.download='sauvegarde-auto-ecole-diarra-'+todayISO()+'.json';a.click();URL.revokeObjectURL(a.href);
+  toast('Sauvegarde téléchargée ✅');
+}
+function importData(){
+  const f=document.getElementById('importFile').files[0];
+  if(!f)return toast('Choisissez un fichier JSON');
+  const reader=new FileReader();
+  reader.onload=function(){
+    try{
+      const d=JSON.parse(reader.result);
+      if(!d.eleves)throw new Error('format');
+      DB=d;save();render();toast('Données restaurées ✅');
+    }catch(e){toast('Fichier invalide ❌');}
+  };
+  reader.readAsText(f);
+}
+function reinitialiser(){
+  if(!confirm('Réinitialiser toutes les données ?'))return;
+  DB=defaultData();seedIdsOn(DB);DB.__seeded=true;save();render();toast('Données réinitialisées');
+}
+
+/* ===== Modal & suppression ===== */
+let __modalButtons=[];
+function openModal(title,body,buttons){
+  document.getElementById('modalTitle').textContent=title;
+  document.getElementById('modalBody').innerHTML=body;
+  document.getElementById('modalFoot').innerHTML=buttons.map(function(b,i){
+    return '<button class="btn '+b.cls+'" onclick="__modalButtons['+i+'].fn()">'+b.label+'</button>';
+  }).join('');
+  __modalButtons=buttons;
+  document.getElementById('modalOverlay').classList.add('open');
+}
+function closeModal(){document.getElementById('modalOverlay').classList.remove('open');}
+document.getElementById('modalOverlay').addEventListener('click',function(e){if(e.target.id==='modalOverlay')closeModal();});
+document.addEventListener('keydown',function(e){if(e.key==='Escape')closeModal();});
+
+function supprimer(collection,id){
+  const label={eleves:'cet élève',moniteurs:'ce moniteur',vehicules:'ce véhicule',lecons:'cette leçon',paiements:'ce paiement',examens:'cet examen'}[collection];
+  if(!confirm('Supprimer '+label+' ? Cette action est irréversible.'))return;
+  DB[collection]=DB[collection].filter(function(x){return x.id!==id;});
+  save();render();toast('Supprimé ✅');
+}
+
+/* ===== Init ===== */
+renderNav();render();
+</script>
+</body>
+</html>
