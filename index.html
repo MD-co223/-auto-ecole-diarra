@@ -94,14 +94,87 @@
   .lesson-chip{background:#fff;border:1px solid var(--border);border-left:3px solid var(--primary);border-radius:7px;padding:7px 9px;font-size:11.5px;margin-bottom:6px;box-shadow:0 1px 2px rgba(0,0,0,.04)}
   .lesson-chip b{display:block;font-size:12px}
   .lesson-chip.done{border-left-color:var(--green)}
+  html{scroll-behavior:smooth}
+
+  /* ===== Animations ===== */
+  @keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+  @keyframes popIn{from{opacity:0;transform:scale(.94) translateY(10px)}to{opacity:1;transform:none}}
+  @keyframes fadeIn{from{opacity:0}to{opacity:1}}
+  #view>*{animation:fadeUp .35s ease both}
+  #view>*:nth-child(2){animation-delay:.06s}
+  #view>*:nth-child(3){animation-delay:.12s}
+  #view>*:nth-child(4){animation-delay:.18s}
+  #view>*:nth-child(5){animation-delay:.24s}
+  #view.no-anim>*{animation:none}
+  .stat-card,.panel{transition:transform .2s ease,box-shadow .2s ease}
+  .stat-card:hover{transform:translateY(-3px);box-shadow:0 10px 24px rgba(15,23,42,.08)}
+  tbody tr{transition:background .15s ease}
+  .btn{transition:transform .12s ease,background .15s ease,box-shadow .15s ease}
+  .btn:hover{box-shadow:0 3px 10px rgba(15,23,42,.12)}
+  .btn:active{transform:scale(.96)}
+  .nav button{transition:background .15s ease,color .15s ease}
+  .modal-overlay{animation:fadeIn .2s ease}
+  .modal{animation:popIn .28s cubic-bezier(.2,.9,.3,1.2)}
+  input,select,textarea{transition:border-color .15s ease,box-shadow .15s ease}
+  input:focus,select:focus,textarea:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3px rgba(29,78,216,.12)}
+  .progress>div{transition:width .6s ease}
+  .bar{transition:height .5s ease}
+  .lesson-chip{transition:transform .15s ease}
+  .lesson-chip:hover{transform:translateX(3px)}
+
+  /* ===== Menu mobile ===== */
+  #menuBtn{display:none;position:fixed;top:12px;left:12px;z-index:70;width:42px;height:42px;border-radius:10px;border:1px solid var(--border);background:#fff;font-size:18px;box-shadow:0 4px 12px rgba(15,23,42,.15);align-items:center;justify-content:center}
+  #backdrop{display:none;position:fixed;inset:0;background:rgba(15,23,42,.5);z-index:45}
   @media(max-width:900px){
-    .sidebar{width:64px}
-    .brand h1,.brand p,.nav button span.txt,.sidebar-footer{display:none}
-    .nav button{justify-content:center}
-    .main{margin-left:64px;padding:16px}
+    #menuBtn{display:flex}
+    .sidebar{transform:translateX(-100%);transition:transform .25s ease;width:250px;box-shadow:8px 0 30px rgba(0,0,0,.25)}
+    body.sidebar-open .sidebar{transform:none}
+    body.sidebar-open #backdrop{display:block}
+    .main{margin-left:0;padding:66px 14px 24px}
+    .topbar h2{font-size:19px}
+    .stats{grid-template-columns:repeat(2,1fr);gap:10px}
+    .stat-card{padding:13px}
+    .stat-card .value{font-size:20px}
+    .stat-card .label .ico{font-size:17px}
+    .panel-body{padding:12px}
+    .days-row{overflow-x:auto;grid-template-columns:repeat(7,minmax(190px,1fr));scroll-snap-type:x proximity;padding-bottom:8px}
+    .day-col{scroll-snap-align:start}
+    .grid-2{gap:14px}
     .form-grid{grid-template-columns:1fr}
+    .toolbar input,.toolbar select{min-width:0;flex:1}
+    .modal-overlay{padding:60px 10px 20px}
   }
-  @media print{.sidebar,.topbar-actions,.toolbar,.btn{display:none!important}.main{margin:0}}
+  @media(max-width:760px){
+    .table-wrap{overflow:visible}
+    thead{display:none}
+    tbody tr{display:block;background:var(--card);border:1px solid var(--border);border-radius:12px;margin-bottom:10px;padding:6px 2px;box-shadow:0 1px 3px rgba(15,23,42,.05)}
+    tbody td{display:flex;justify-content:space-between;align-items:center;gap:12px;border:none;padding:7px 12px;text-align:right}
+    tbody td::before{content:attr(data-label);font-size:10.5px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.4px;text-align:left;flex:1}
+    tbody td:last-child{justify-content:flex-end}
+  }
+  @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+  /* ===== Impression ===== */
+  #printArea{display:none}
+  @media print{
+    @page{margin:12mm}
+    body{background:#fff;font-size:12px}
+    .layout,#menuBtn,#backdrop,#toast,.modal-overlay{display:none!important}
+    #printArea{display:block!important}
+    #printArea .p-head{text-align:center;border-bottom:2px solid #0f172a;padding-bottom:10px;margin-bottom:16px}
+    #printArea .p-head h1{font-size:20px;margin-bottom:4px}
+    #printArea .p-head p{font-size:12px;color:#333;margin:2px 0}
+    #printArea table{width:100%;border-collapse:collapse;font-size:11.5px;margin-top:8px}
+    #printArea th,#printArea td{border:1px solid #444;padding:6px 8px;text-align:left}
+    #printArea th{background:#eee!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    #printArea .p-foot{margin-top:28px;display:flex;justify-content:space-between;font-size:12px}
+    #printArea .receipt{border:2px solid #0f172a;border-radius:8px;padding:22px;max-width:720px;margin:0 auto}
+    #printArea .receipt h2{font-size:19px;text-align:center}
+    #printArea .r-row{display:flex;justify-content:space-between;border-bottom:1px dashed #777;padding:9px 0;font-size:13px}
+    #printArea .r-total{font-size:16px;border-bottom:none;margin-top:8px}
+    #printArea .sig{margin-top:44px;display:flex;justify-content:space-between;font-size:12px}
+    #printArea hr{border:none;border-top:1px solid #999;margin:10px 0}
+  }
 </style>
 </head>
 <body>
@@ -128,7 +201,10 @@
     <div class="modal-foot" id="modalFoot"></div>
   </div>
 </div>
+<button id="menuBtn" onclick="document.body.classList.toggle('sidebar-open')" aria-label="Menu">☰</button>
+<div id="backdrop" onclick="document.body.classList.remove('sidebar-open')"></div>
 <div class="toast" id="toast"></div>
+<div id="printArea"></div>
 
 <script>
 /* ===== État & stockage ===== */
@@ -232,11 +308,27 @@ function renderNav(){
       '<span class="icon">'+p.icon+'</span><span class="txt">'+p.label+'</span></button>';
   }).join('');
 }
-function go(page){currentPage=page;renderNav();render();window.scrollTo(0,0);}
+let pageChanged=true;
+function go(page){currentPage=page;renderNav();document.body.classList.remove('sidebar-open');render();window.scrollTo({top:0,behavior:'smooth'});}
 function render(){
+  const activeId=document.activeElement&&document.activeElement.id;
   const r={dashboard:renderDashboard,eleves:renderEleves,moniteurs:renderMoniteurs,vehicules:renderVehicules,
            lecons:renderLecons,paiements:renderPaiements,examens:renderExamens,parametres:renderParametres};
-  document.getElementById('view').innerHTML=(r[currentPage]||renderDashboard)();
+  const view=document.getElementById('view');
+  view.classList.toggle('no-anim',!pageChanged);
+  view.innerHTML=(r[currentPage]||renderDashboard)();
+  pageChanged=false;
+  enhanceTables();
+  if(activeId){const el=document.getElementById(activeId);if(el){el.focus();try{el.setSelectionRange(el.value.length,el.value.length);}catch(e){}}}
+}
+function enhanceTables(){
+  document.querySelectorAll('.table-wrap table').forEach(function(tb){
+    const ths=Array.prototype.map.call(tb.querySelectorAll('thead th'),function(t){return t.textContent.trim();});
+    tb.querySelectorAll('tbody tr').forEach(function(tr){
+      if(tr.querySelector('td.empty'))return;
+      tr.querySelectorAll('td').forEach(function(td,i){if(ths[i])td.setAttribute('data-label',ths[i]);});
+    });
+  });
 }
 
 /* ===== Tableau de bord ===== */
@@ -311,11 +403,11 @@ function renderEleves(){
   const list=DB.eleves.filter(function(e){return (e.nom+' '+e.prenom+' '+e.categorie).toLowerCase().indexOf(q)>=0;});
   return `<div class="topbar">
     <div><h2>Élèves</h2><div class="subtitle">${DB.eleves.length} élève(s) inscrit(s)</div></div>
-    <div class="topbar-actions"><button class="btn btn-primary" onclick="openEleveForm()">＋ Nouvel élève</button></div>
+    <div class="topbar-actions"><button class="btn btn-outline" title="Imprimer la liste" onclick="printEleves()">🖨️</button><button class="btn btn-primary" onclick="openEleveForm()">＋ Nouvel élève</button></div>
   </div>
   <div class="panel">
     <div class="panel-head"><div class="toolbar">
-      <input placeholder="🔍 Rechercher un élève…" value="${esc(filtreEleves)}" oninput="filtreEleves=this.value;render()">
+      <input id="f_search" placeholder="🔍 Rechercher un élève…" value="${esc(filtreEleves)}" oninput="filtreEleves=this.value;render()">
       <select onchange="filtreEleves=this.value;render()">
         <option value="">Toutes catégories</option>
         ${['A','B','C'].map(function(c){return '<option value="'+c+'"'+(filtreEleves===c?' selected':'')+'>Catégorie '+c+'</option>';}).join('')}
@@ -366,7 +458,7 @@ function openEleveForm(id){
 function renderMoniteurs(){
   return `<div class="topbar">
     <div><h2>Moniteurs</h2><div class="subtitle">${DB.moniteurs.length} moniteur(s)</div></div>
-    <div class="topbar-actions"><button class="btn btn-primary" onclick="openMoniteurForm()">＋ Nouveau moniteur</button></div>
+    <div class="topbar-actions"><button class="btn btn-outline" title="Imprimer la liste" onclick="printMoniteurs()">🖨️</button><button class="btn btn-primary" onclick="openMoniteurForm()">＋ Nouveau moniteur</button></div>
   </div>
   <div class="panel"><div class="table-wrap"><table>
     <thead><tr><th>Nom complet</th><th>Téléphone</th><th>Spécialité</th><th>Véhicule attitré</th><th>Embauche</th><th>Statut</th><th></th></tr></thead>
@@ -408,7 +500,7 @@ function openMoniteurForm(id){
 function renderVehicules(){
   return `<div class="topbar">
     <div><h2>Véhicules</h2><div class="subtitle">${DB.vehicules.length} véhicule(s) dans la flotte</div></div>
-    <div class="topbar-actions"><button class="btn btn-primary" onclick="openVehiculeForm()">＋ Nouveau véhicule</button></div>
+    <div class="topbar-actions"><button class="btn btn-outline" title="Imprimer la liste" onclick="printVehicules()">🖨️</button><button class="btn btn-primary" onclick="openVehiculeForm()">＋ Nouveau véhicule</button></div>
   </div>
   <div class="panel"><div class="table-wrap"><table>
     <thead><tr><th>Immatriculation</th><th>Marque / Modèle</th><th>Catégorie</th><th>Année</th><th>Kilométrage</th><th>Statut</th><th></th></tr></thead>
@@ -466,7 +558,7 @@ function renderLecons(){
   }).join('');
   return `<div class="topbar">
     <div><h2>Leçons & planning</h2><div class="subtitle">7 prochains jours · ${DB.lecons.length} leçon(s) enregistrée(s)</div></div>
-    <div class="topbar-actions"><button class="btn btn-primary" onclick="openLeconForm()">＋ Nouvelle leçon</button></div>
+    <div class="topbar-actions"><button class="btn btn-outline" title="Imprimer le planning" onclick="printPlanning()">🖨️</button><button class="btn btn-primary" onclick="openLeconForm()">＋ Nouvelle leçon</button></div>
   </div>
   <div class="panel"><div class="panel-head"><h3>📅 Planning de la semaine</h3></div>
     <div class="panel-body"><div class="days-row">${planning}</div></div></div>
@@ -537,7 +629,7 @@ function renderPaiements(){
   const list=DB.paiements.slice().sort(function(a,b){return (b.date||'').localeCompare(a.date||'');});
   return `<div class="topbar">
     <div><h2>Paiements</h2><div class="subtitle">Total encaissé : ${fmtFCFA(total)} · Ce mois : ${fmtFCFA(mois)}</div></div>
-    <div class="topbar-actions"><button class="btn btn-primary" onclick="openPaiementForm()">＋ Nouveau paiement</button></div>
+    <div class="topbar-actions"><button class="btn btn-outline" title="Imprimer le journal" onclick="printPaiements()">🖨️</button><button class="btn btn-primary" onclick="openPaiementForm()">＋ Nouveau paiement</button></div>
   </div>
   <div class="stats">
     <div class="stat-card"><div class="label">Total encaissé</div><div class="value">${fmtFCFA(total)}</div></div>
@@ -551,7 +643,8 @@ function renderPaiements(){
     ${list.length?list.map(function(p){return '<tr><td>'+fmtDate(p.date)+'</td><td><b>'+esc(eleveNom(p.eleveId))+'</b></td>'+
       '<td>'+esc(p.motif||'—')+'</td><td>'+esc(p.mode)+'</td>'+
       '<td><b style="color:var(--green)">'+fmtFCFA(p.montant)+'</b></td>'+
-      '<td style="white-space:nowrap"><button class="btn btn-outline btn-sm" onclick="openPaiementForm(\''+p.id+'\')">✏️</button> '+
+      '<td style="white-space:nowrap"><button class="btn btn-outline btn-sm" title="Imprimer le reçu" onclick="printRecu(\''+p.id+'\')">🧾</button> '+
+      '<button class="btn btn-outline btn-sm" onclick="openPaiementForm(\''+p.id+'\')">✏️</button> '+
       '<button class="btn btn-danger btn-sm" onclick="supprimer(\'paiements\',\''+p.id+'\')">🗑️</button></td></tr>';}).join('')
     :'<tr><td colspan="6" class="empty"><div class="ico">💰</div>Aucun paiement enregistré</td></tr>'}
     </tbody></table></div></div>`;
@@ -586,7 +679,7 @@ function renderExamens(){
   const taux=DB.examens.length?Math.round(admis/DB.examens.length*100):0;
   return `<div class="topbar">
     <div><h2>Examens</h2><div class="subtitle">Taux de réussite : ${taux}% (${admis}/${DB.examens.length})</div></div>
-    <div class="topbar-actions"><button class="btn btn-primary" onclick="openExamenForm()">＋ Nouvel examen</button></div>
+    <div class="topbar-actions"><button class="btn btn-outline" title="Imprimer les résultats" onclick="printExamens()">🖨️</button><button class="btn btn-primary" onclick="openExamenForm()">＋ Nouvel examen</button></div>
   </div>
   <div class="panel"><div class="table-wrap"><table>
     <thead><tr><th>Date</th><th>Élève</th><th>Type d'examen</th><th>Résultat</th><th>Observations</th><th></th></tr></thead>
@@ -646,8 +739,13 @@ function renderParametres(){
       <button class="btn btn-danger" onclick="reinitialiser()">🗑️ Réinitialiser toutes les données</button>
     </div></div>
   <div class="panel"><div class="panel-head"><h3>🖨️ Impression</h3></div>
-    <div class="panel-body"><p style="color:var(--muted);margin-bottom:14px">Imprimez la page courante (liste d'élèves, planning, reçus…).</p>
-    <button class="btn btn-outline" onclick="window.print()">🖨️ Imprimer</button></div></div>`;
+    <div class="panel-body"><p style="color:var(--muted);margin-bottom:14px">Impressions prêtes à l'emploi : listes propres avec en-tête de l'auto-école, et reçus de paiement officiels (bouton 🧾 sur chaque paiement).</p>
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+      <button class="btn btn-outline" onclick="printEleves()">🖨️ Liste des élèves</button>
+      <button class="btn btn-outline" onclick="printPlanning()">🗓️ Planning des leçons</button>
+      <button class="btn btn-outline" onclick="printPaiements()">💰 Journal des paiements</button>
+      <button class="btn btn-outline" onclick="printExamens()">📝 Résultats d'examens</button>
+    </div></div></div>`;
 }
 function exportData(){
   const blob=new Blob([JSON.stringify(DB,null,2)],{type:'application/json'});
@@ -693,6 +791,65 @@ function supprimer(collection,id){
   if(!confirm('Supprimer '+label+' ? Cette action est irréversible.'))return;
   DB[collection]=DB[collection].filter(function(x){return x.id!==id;});
   save();render();toast('Supprimé ✅');
+}
+
+/* ===== Impression ===== */
+const ECOLE={nom:'Auto École Diarra et Frères',ville:'Bamako, Mali',tel:'+223 76 00 11 22'};
+function doPrint(html){document.getElementById('printArea').innerHTML=html;window.print();}
+function pHead(titre,sousTitre){
+  return '<div class="p-head"><h1>'+esc(ECOLE.nom)+'</h1><p>'+esc(ECOLE.ville)+' · Tél : '+esc(ECOLE.tel)+'</p>'+
+    '<p><b>'+esc(titre)+'</b>'+(sousTitre?' — '+esc(sousTitre):'')+'</p>'+
+    '<p>Édité le '+new Date().toLocaleDateString('fr-FR',{day:'2-digit',month:'long',year:'numeric'})+'</p></div>';
+}
+function pFoot(){return '<div class="p-foot"><span>Signature du gérant</span><span>Cachet de l\'auto-école</span></div>';}
+function htmlTable(heads,rows){
+  return '<table><thead><tr>'+heads.map(function(h){return '<th>'+h+'</th>';}).join('')+'</tr></thead><tbody>'+
+    (rows.length?rows.map(function(r){return '<tr>'+r.map(function(c){return '<td>'+c+'</td>';}).join('')+'</tr>';}).join('')
+    :'<tr><td colspan="'+heads.length+'">Aucune donnée</td></tr>')+'</tbody></table>';
+}
+function printEleves(){
+  const rows=DB.eleves.map(function(e){return [esc(e.prenom+' '+e.nom),esc(e.tel||'—'),'Cat. '+esc(e.categorie),esc(e.statut),(e.progression||0)+'%',fmtFCFA(totalEleve(e.id)),fmtDate(e.dateInscription)];});
+  doPrint(pHead('Liste des élèves',DB.eleves.length+' inscrit(s)')+
+    htmlTable(['Nom complet','Téléphone','Catégorie','Statut','Progression','Total payé','Inscription'],rows)+pFoot());
+}
+function printMoniteurs(){
+  const rows=DB.moniteurs.map(function(m){return [esc(m.prenom+' '+m.nom),esc(m.tel||'—'),esc(m.specialite),esc(m.vehiculePrefere||'—'),m.actif?'Actif':'Inactif',fmtDate(m.dateEmbauche)];});
+  doPrint(pHead('Liste des moniteurs')+htmlTable(['Nom','Téléphone','Spécialité','Véhicule','Statut','Embauche'],rows)+pFoot());
+}
+function printVehicules(){
+  const rows=DB.vehicules.map(function(v){return [esc(v.immatriculation),esc(v.marque+' '+v.modele),'Cat. '+esc(v.categorie),v.annee||'—',new Intl.NumberFormat('fr-FR').format(v.km||0)+' km',esc(v.statut)];});
+  doPrint(pHead('Liste des véhicules')+htmlTable(['Immatriculation','Marque / Modèle','Catégorie','Année','Kilométrage','Statut'],rows)+pFoot());
+}
+function printPlanning(){
+  const ls=DB.lecons.filter(function(l){return l.statut==='Planifiée';}).sort(function(a,b){return (a.date+a.heure).localeCompare(b.date+b.heure);});
+  const rows=ls.map(function(l){const v=byId(DB.vehicules,l.vehiculeId);return [fmtDate(l.date),esc(l.heure),esc(eleveNom(l.eleveId)),esc(moniteurNom(l.moniteurId)),esc(v?v.immatriculation:'—'),esc(l.type),(l.duree||1)+' h'];});
+  doPrint(pHead('Planning des leçons à venir',ls.length+' leçon(s) planifiée(s)')+htmlTable(['Date','Heure','Élève','Moniteur','Véhicule','Type','Durée'],rows)+pFoot());
+}
+function printPaiements(){
+  const total=DB.paiements.reduce(function(s,p){return s+Number(p.montant||0);},0);
+  const list=DB.paiements.slice().sort(function(a,b){return (b.date||'').localeCompare(a.date||'');});
+  const rows=list.map(function(p){return [fmtDate(p.date),esc(eleveNom(p.eleveId)),esc(p.motif||'—'),esc(p.mode),fmtFCFA(p.montant)];});
+  doPrint(pHead('Journal des paiements')+htmlTable(['Date','Élève','Motif','Mode','Montant'],rows)+
+    '<p style="margin-top:12px;font-weight:700">Total encaissé : '+fmtFCFA(total)+'</p>'+pFoot());
+}
+function printExamens(){
+  const list=DB.examens.slice().sort(function(a,b){return (b.date||'').localeCompare(a.date||'');});
+  const rows=list.map(function(x){return [fmtDate(x.date),esc(eleveNom(x.eleveId)),esc(x.type),esc(x.resultat),esc(x.note||'—')];});
+  doPrint(pHead('Résultats des examens')+htmlTable(['Date','Élève','Type','Résultat','Observations'],rows)+pFoot());
+}
+function printRecu(pid){
+  const p=byId(DB.paiements,pid);if(!p)return;
+  const num='RC-'+String(pid).toUpperCase().slice(-8);
+  doPrint('<div class="receipt"><h2>'+esc(ECOLE.nom)+'</h2>'+
+    '<p style="text-align:center;font-size:12px;margin-bottom:10px">'+esc(ECOLE.ville)+' · Tél : '+esc(ECOLE.tel)+'</p><hr>'+
+    '<div class="r-row"><span>N° de reçu</span><b>'+num+'</b></div>'+
+    '<div class="r-row"><span>Date</span><b>'+fmtDate(p.date)+'</b></div>'+
+    '<div class="r-row"><span>Reçu de</span><b>'+esc(eleveNom(p.eleveId))+'</b></div>'+
+    '<div class="r-row"><span>Motif</span><b>'+esc(p.motif||'—')+'</b></div>'+
+    '<div class="r-row"><span>Mode de paiement</span><b>'+esc(p.mode)+'</b></div>'+
+    '<div class="r-row r-total"><span>MONTANT PAYÉ</span><b>'+fmtFCFA(p.montant)+'</b></div>'+
+    '<div class="sig"><span>Signature du gérant</span><span>Cachet</span></div>'+
+    '<p style="text-align:center;font-size:11px;margin-top:16px;color:#555">Ce reçu doit être conservé par l\'élève.</p></div>');
 }
 
 /* ===== Init ===== */

@@ -17,7 +17,10 @@ Aucune installation ni dépendance : il suffit d'ouvrir le fichier dans un navig
 - **Leçons & planning** : planning visuel sur 7 jours, planification (élève, moniteur, véhicule, date, heure, durée), bouton « terminer » qui met à jour automatiquement la progression de l'élève.
 - **Paiements** : encaissements en FCFA avec modes locaux (Espèces, Orange Money, Moov Money, virement, chèque), statistiques du mois.
 - **Examens** : code et conduite, résultats, taux de réussite (un élève admis passe automatiquement au statut « Admis »).
-- **Sauvegarde** : export/import JSON, réinitialisation, impression des listes.
+- **Sauvegarde** : export/import JSON, réinitialisation.
+- **Impression** : listes propres avec en-tête de l'auto-école (élèves, moniteurs, véhicules, planning, paiements, examens) et reçus de paiement officiels (bouton 🧾 sur chaque paiement).
+- **Animations & fluidité** : transitions douces entre les pages, effets au survol, focus visibles, respect de `prefers-reduced-motion`.
+- **Responsive** : adapté au mobile, à la tablette et au grand écran — menu latéral escamotable avec bouton ☰, tableaux transformés en cartes lisibles sur petit écran, planning défilant horizontalement.
 
 ## Données
 
